@@ -1,5 +1,20 @@
 # Luminous Song Release Notes
 
+## v0.1.1
+
+### Fixed
+
+- **Critical voice-thread crash fix (`SDL_mutex`):** replaced legacy `SDL_LockAudio()`/`SDL_UnlockAudio()` (which only locks device #1 and did not protect `SDL_mixer`'s post-mix thread on SDL2/SDL3) with a real `SDL_mutex` guarding `g_voice_stream` in `postmix_spectrum_cb`, `is_voice_playing`, `stop_voice`, and `play_voice`. Eliminates the use-after-free / heap corruption crash (`vorbis_book_init_decode`) during rapid dialogue advance or skip mode.
+- **Accurate Stats read percentage:** updated `kTotalScriptLines` from `39,292` (leftover *Yosuga no Sora* count) to **`3,112`** (*Saya no Uta*), so reading all scenes reaches **`100.0%`**.
+
+### Verified (Full End-to-End QA)
+
+- **All 57 scenarios played through end-to-end** in headless engine test (`6,229` advances, `1,600` rendered frames, `0` crashes, `0` hangs, `0` failed loads).
+- **Both choices & all 3 endings verified:** `sy10_00` (`1 -> sy10_01_whiteend`, `2 -> sy10_01chapterthree`) and `sy17_00` (`1 -> sy17_01fuminori`, `2 -> sy17_01ryoko`), reaching *White End*, *Bad End (Ryoko)*, and *Bloom End (Koji)*.
+- **Media integrity:** `0` corrupt PNGs (`251` BG/CG + `90` sprites), `0` corrupt OGGs (`16` BGM + `236` SFX + `1,468` `voice.pak` entries), `0` missing disk refs, `0` leftover script tags, `0` empty voiced speakers.
+
+---
+
 ## v0.1.0
 
 First public release of **Luminous Song** — bring your legal PC copy of *Saya no Uta* (*The Song of Saya*, Nitroplus / JAST USA 2013) to **PSP**, **PPSSPP**, **Windows**, and **Linux** with zero copyrighted assets included.
