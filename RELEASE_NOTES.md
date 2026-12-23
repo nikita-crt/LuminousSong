@@ -1,5 +1,15 @@
 # Luminous Song Release Notes
 
+## v0.1.6
+
+### Improved
+- **Custom Music & SFX player:** replaced the inherited summer landscape with a bespoke themed deck, horizon, orb glow, status pill, and footer for this port.
+- **Right-aligned XMB `PIC1.PNG`:** moved all title text, divider, and bunny art to the right so the PSP XMB game icon never covers them.
+- **Authentic `PC Original` text box:** replaced *Yosuga no Sora*'s sky-blue strip with a game-accurate **NVL dark crimson-charcoal** dialogue box (selectable under **Display & Fonts → Style → PC Original**).
+- **Custom theme pair:** replaced *Sora Summer* with **Crimson Song / Saya Mist** themes and matching live backgrounds.
+
+---
+
 ## v0.1.5
 
 ### Improved
