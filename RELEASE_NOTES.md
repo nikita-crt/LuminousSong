@@ -1,5 +1,13 @@
 # Luminous Song Release Notes
 
+## v0.1.3
+
+### Added
+
+- **Unified *Luminous Series* PSP XMB art:** upgraded `PIC1.PNG` (`480×272`) and `ICON0.PNG` (`144×80`) with the matching **Luminous Series** layout, **Crimson Song** wine/rose palette, title, radial halos, and crimson bunny mascot.
+
+---
+
 ## v0.1.2
 
 ### Added
