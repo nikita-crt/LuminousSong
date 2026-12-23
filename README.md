@@ -32,7 +32,7 @@ The classic PC release of *Saya no Uta* (Nitroplus / JAST USA, 2013) runs on **N
 - **16 BGM & 236 SFX tracks** from `sound.npa` (copied directly as standard `.ogg`)
 - **1,468 voice lines** from `voice.npa` → single fast `voice.pak` (`LRPK v1`, `76.9 MB`) — **`1,384 / 1,384` voiced dialogue lines** properly tagged with speaker names
 - **Crimson Song** default dark wine-crimson UI aesthetic tuned for *Saya no Uta* (with optional light theme in Settings)
-- Full engine features: **35 save slots**, backlog with voice replay, auto-mode, skip mode, CG gallery & wallpaper export, soundtrack player & WAV export, control remapping, and crash logging.
+- Full engine features: **36 save slots**, backlog with voice replay, auto-mode, skip mode, CG gallery & wallpaper export, soundtrack player & WAV export, control remapping, and crash logging.
 
 ## Quick Setup (GUI Installer)
 
