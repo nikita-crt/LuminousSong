@@ -1,5 +1,13 @@
 # Luminous Song Release Notes
 
+## v0.1.2
+
+### Added
+
+- **Bundled `EBOOT.PBP` inside Linux AppImage:** `LuminousSongSetup-x86_64.AppImage` now bundles the matching PSP `EBOOT.PBP` inside `usr/bin/EBOOT.PBP`, so selecting your PSP auto-installs **both `data/` and `EBOOT.PBP`** into `PSP/GAME/LuminousSong/` just like the Windows installer.
+
+---
+
 ## v0.1.1
 
 ### Fixed
