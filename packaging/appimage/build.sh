@@ -88,6 +88,7 @@ PY="${PYTHON:-python3}"
   --add-data "$ROOT/tools/nss_compile.py:." \
   --add-data "$ROOT/tools/build_saya_data.py:." \
   --add-data "$ROOT/tools/pack_pak.py:." \
+  --add-data "$ROOT/tools/setup_base.py:." \
   --add-data "$ROOT/assets/logo_120.png:." \
   "$ROOT/tools/setup_gui.py"
 
@@ -127,16 +128,7 @@ esac
 EOF
 chmod +x "$APPDIR/AppRun"
 
-cat > "$APPDIR/LuminousSongSetup.desktop" <<'EOF'
-[Desktop Entry]
-Type=Application
-Name=Luminous Song Setup
-Comment=Install Saya no Uta on PSP and PC (bring your own game data)
-Exec=LuminousSongSetup
-Icon=luminoussong
-Categories=Game;
-Terminal=false
-EOF
+"$PY" "$ROOT/tools/gen_desktop.py" "$ROOT/game.json" "$APPDIR/LuminousSongSetup.desktop"
 
 cp "$ROOT/assets/logo_120.png" "$APPDIR/luminoussong.png"
 cp "$ROOT/assets/logo_120.png" "$APPDIR/.DirIcon"

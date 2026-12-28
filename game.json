@@ -1,0 +1,13 @@
+{
+  "slug": "LuminousSong",
+  "title": "Luminous Song",
+  "desktop_name": "Luminous Song Setup",
+  "desktop_comment": "Install Saya no Uta on PSP and PC (bring your own game data)",
+  "game_name": "Saya no Uta",
+  "engine": "Nitroplus NPA",
+  "accent": "#D06678",
+  "min_scripts": 55,
+  "has_voices": true,
+  "has_videos": false,
+  "video_source": "none"
+}
