@@ -245,9 +245,9 @@ void VnEngine::run_until_pause() {
                 if (lower_str(current_scenario_) == "sy00_00" &&
                     line_.find("grotesque images") != std::string::npos) {
                     pending_choices_.clear();
-                    pending_choices_.push_back({"Show Original (Uncensored)", 0});
-                    pending_choices_.push_back({"Soften / Dim Graphic Scenes", 0});
-                    pending_choices_.push_back({"Hide Graphic Scenes", 0});
+                    pending_choices_.push_back({"Show Original (Uncensored)", ""});
+                    pending_choices_.push_back({"Soften / Dim Graphic Scenes", ""});
+                    pending_choices_.push_back({"Hide Graphic Scenes", ""});
                     choice_sel_ = std::max(0, std::min(2, textbox_prefs_.gore_mode));
                     choosing_ = true;
                     waiting_ = false;

@@ -1,3 +1,12 @@
+## v0.1.18
+
+- Fixed a **fatal crash-on-start (`SIGABRT`)** introduced in `v0.1.17` on `sy00_00`: `pending_choices_.push_back({..., 0})` passed literal `0` (`nullptr`) to `std::string`, throwing `basic_string: construction from null is not valid` the moment a player started a new game. Replaced with `""`.
+- Caught by running the new **`PC_VS_PSP_TEST_PROTOCOL.md`** (`taskset -c 0`, `480×272` + `gdb`).
+
+> **Note:** No copyrighted game files are included. Supply your own PC copy of the game.
+
+---
+
 ## v0.1.17
 
 - Implemented **Saya no Uta's native Gore / Graphic Display Filter** (`Original` / `Dimmed` / `Hidden`):
