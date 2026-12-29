@@ -1,3 +1,11 @@
+## v0.1.21
+
+- Synced `kVersion` and installer `APP_VERSION` to **`0.1.21`**.
+
+> **Note:** No copyrighted game files are included. Supply your own PC copy of the game.
+
+---
+
 ## v0.1.20
 
 - Applied all 3 prioritized PC-accuracy upgrades from the **`Saya no Uta` PC vs PSP report**:
