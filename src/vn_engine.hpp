@@ -367,6 +367,7 @@ class VnEngine {
     int lines_since_autosave_{0};
     bool auto_mode_{};
     bool skip_mode_{};
+    bool gore_prompt_shown_{};
     std::string toast_msg_;
     float toast_until_{0.f};
 

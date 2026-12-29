@@ -1,3 +1,15 @@
+## v0.1.20
+
+- Applied all 3 prioritized PC-accuracy upgrades from the **`Saya no Uta` PC vs PSP report**:
+  1. **Opening Gore Filter selector** now triggers right at the start of `sy00_00` with the exact 3 PC labels (`Do not modify grotesque images` / `Obscure focus of grotesque images` / `Obscure focus and lower brightness of grotesque images`).
+  2. **Hidden speaker names** on `sy00_00` and meat-world (`*me0..2`) backgrounds to preserve *Saya no Uta*'s opening horror atmosphere (matching PC).
+  3. **Authentic dark translucent rounded `Original` panel** (removed the harsh red top rule) with a **green sprout/leaf advance indicator** matching real PC captures.
+- Updated `kVersion` to `0.1.20`.
+
+> **Note:** No copyrighted game files are included. Supply your own PC copy of the game.
+
+---
+
 ## v0.1.19
 
 - Added **`Screen Mode`** in **Settings → Text Box** (saved in `settings.ini`):

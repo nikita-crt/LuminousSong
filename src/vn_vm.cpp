@@ -240,14 +240,14 @@ void VnEngine::run_until_pause() {
                 line_start_elapsed_ = -1.f;
                 line_done_elapsed_ = -1.f;
                 line_fully_shown_ = skip_mode_ || (text_speed_cps(textbox_prefs_.text_speed) <= 0.f);
-                // Present Saya no Uta's native 3-option gore display selector right on sy00_00
-                // (without needing to rebuild scripts/*.lrvn).
-                if (lower_str(current_scenario_) == "sy00_00" &&
-                    line_.find("grotesque images") != std::string::npos) {
+                // Present Saya no Uta's native 3-option gore display selector right at the start of sy00_00
+                // (matching the real PC 3-button filter screen before the opening line).
+                if (lower_str(current_scenario_) == "sy00_00" && !gore_prompt_shown_) {
+                    gore_prompt_shown_ = true;
                     pending_choices_.clear();
-                    pending_choices_.push_back({"Show Original (Uncensored)", ""});
-                    pending_choices_.push_back({"Soften / Dim Graphic Scenes", ""});
-                    pending_choices_.push_back({"Hide Graphic Scenes", ""});
+                    pending_choices_.push_back({"Do not modify grotesque images", ""});
+                    pending_choices_.push_back({"Obscure focus of grotesque images", ""});
+                    pending_choices_.push_back({"Obscure focus and lower brightness of grotesque images", ""});
                     choice_sel_ = std::max(0, std::min(2, textbox_prefs_.gore_mode));
                     choosing_ = true;
                     waiting_ = false;

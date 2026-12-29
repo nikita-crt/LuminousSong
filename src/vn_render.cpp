@@ -293,28 +293,26 @@ void draw_styled_textbox(SDL_Renderer *r, const UiTheme &theme, const TextBoxPre
     }
 
     if (prefs.style == BoxStyleId::Original) {
-        // Saya no Uta PC style: dark oppressive NVL-inspired charcoal/crimson overlay, sharp red top rule &
-        // white text. Constrained to 362px in Original 4:3 mode so text never overflows the stage.
-        bw = (prefs.aspect_mode == 0) ? 362 : 468;
+        // Saya no Uta authentic PC style: soft dark translucent rounded panel (no harsh red bar),
+        // crisp white outlined text, and green sprout/leaf advance indicator.
+        bw = (prefs.aspect_mode == 0) ? 350 : 456;
         bh = (prefs.size == BoxSizeId::Compact) ? 62 : ((prefs.size == BoxSizeId::Large) ? 98 : 80);
         const int bx = (kScreenW - bw) / 2;
-        const int by = kScreenH - bh - (prefs.show_quick_bar ? 15 : 4);
+        const int by = kScreenH - bh - (prefs.show_quick_bar ? 15 : 8);
         const std::uint8_t bg_a =
-            static_cast<std::uint8_t>(std::max(90, std::min(242, prefs.opacity_pct * 218 / 100)));
-        ui_fill(r, bx, by, bw, bh, {14, 4, 7, bg_a});
-        ui_fill(r, bx, by, bw, 2, {168, 26, 44, 232});
-        ui_fill(r, bx, by + bh - 1, bw, 1, {98, 20, 32, 195});
-        ui_fill(r, bx, by, 1, bh, {128, 24, 38, 175});
-        ui_fill(r, bx + bw - 1, by, 1, bh, {128, 24, 38, 175});
+            static_cast<std::uint8_t>(std::max(115, std::min(210, prefs.opacity_pct * 175 / 100)));
+        ui_fill_round_rect(r, bx, by, bw, bh, 6, {18, 12, 12, bg_a});
+        ui_stroke_round_rect(r, bx, by, bw, bh, 6, {118, 114, 108, 95});
 
-        const Rgba pc_fill{248, 244, 244, 255};
-        const Rgba pc_out{8, 2, 4, 255};
+        const Rgba pc_fill{248, 246, 244, 255};
+        const Rgba pc_out{8, 4, 4, 255};
         if (!speaker.empty()) {
             const int sp_sz = std::max(11, font_sz);
-            const int sw = std::max(72, st.measure_width(speaker, sp_sz, FontKind::Title) + 20);
-            ui_fill(r, bx, by - 19, sw, 18, {24, 6, 10, static_cast<std::uint8_t>(std::min(245, bg_a + 16))});
-            ui_fill(r, bx, by - 19, sw, 1, {196, 38, 58, 228});
-            st.draw_outlined(bx + 10, by - 16, speaker, {198, 242, 198, 255}, pc_out, sp_sz, FontKind::Title);
+            const int sw = std::max(68, st.measure_width(speaker, sp_sz, FontKind::Title) + 18);
+            ui_fill_round_rect(r, bx, by - 19, sw, 18, 4,
+                               {22, 16, 16, static_cast<std::uint8_t>(std::min(220, bg_a + 20))});
+            ui_stroke_round_rect(r, bx, by - 19, sw, 18, 4, {126, 168, 126, 140});
+            st.draw_outlined(bx + 9, by - 16, speaker, {194, 238, 194, 255}, pc_out, sp_sz, FontKind::Title);
         }
 
         const int pad_x = 14;
@@ -348,8 +346,15 @@ void draw_styled_textbox(SDL_Renderer *r, const UiTheme &theme, const TextBoxPre
             }
         }
         if (show_advance_prompt) {
-            const int ay = by + bh - 12 + static_cast<int>(std::sin(elapsed * 4.2f) * 1.5f);
-            ui_draw_diamond(r, bx + bw - 14, ay, 4, {218, 48, 72, 245});
+            // Saya no Uta organic green sprout/leaf advance indicator (matches PC)
+            const int ax = bx + bw - 16;
+            const int ay = by + bh - 11 + static_cast<int>(std::sin(elapsed * 4.0f) * 1.3f);
+            SDL_SetRenderDrawColor(r, 98, 206, 128, 240);
+            SDL_RenderDrawLine(r, ax, ay + 3, ax, ay - 3);
+            SDL_RenderDrawLine(r, ax, ay, ax - 4, ay - 3);
+            SDL_RenderDrawLine(r, ax, ay, ax + 4, ay - 3);
+            SDL_RenderDrawLine(r, ax - 4, ay - 3, ax - 2, ay - 5);
+            SDL_RenderDrawLine(r, ax + 4, ay - 3, ax + 2, ay - 5);
         }
         return;
     }
@@ -685,7 +690,12 @@ void VnEngine::render(float elapsed, bool paused) {
                                ? *active_theme_
                                : get_theme(light_theme_ ? ThemeId::SoraSky8Bit : ThemeId::NightRabbit);
     if (!bg_fade_active_) {
-        draw_styled_textbox(renderer_, theme, textbox_prefs_, speaker_, line_, elapsed,
+        // Hide speaker names on meat-world/horror opening scenes (matches PC Saya no Uta atmosphere).
+        const bool is_meat_scene = (current_scenario_ == "sy00_00" || bg_name_.find("me0") != std::string::npos ||
+                                    bg_name_.find("me1") != std::string::npos ||
+                                    bg_name_.find("me2") != std::string::npos);
+        const std::string shown_sp = is_meat_scene ? std::string() : speaker_;
+        draw_styled_textbox(renderer_, theme, textbox_prefs_, shown_sp, line_, elapsed,
                             waiting_ && line_fully_shown_, ended_, vis_chars);
         render_quick_bar(theme);
     }
