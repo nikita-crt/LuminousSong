@@ -1,3 +1,14 @@
+## v0.1.22
+
+- **Fixed unbroken long-token overflow (`SoftText::wrap_px`):** added UTF-8-safe character-level line breaking when a single word/garbled string has no spaces and exceeds the textbox width (fixing *Saya*'s opening garbled dialogue overflowing off the right edge of the PSP screen).
+- **Fixed 4-line paragraph clipping in `Original` style (`src/vn_render.cpp`):** wrapped text *before* sizing the box, widened `Original 4:3` box width (`350` → `360`), allowed up to `6` lines, and auto-expanded box height cleanly to fit all wrapped lines with safe bottom padding.
+- **Improved text readability over busy backgrounds:** raised the `Original` translucent panel opacity floor (`115–210` → `155–228`) so white outlined text stays crisp over detailed flesh/horror scenes.
+- Synced `kVersion` and `APP_VERSION` to **`0.1.22`**.
+
+> **Note:** No copyrighted game files are included. Supply your own PC copy of the game.
+
+---
+
 ## v0.1.21
 
 - Synced `kVersion` and installer `APP_VERSION` to **`0.1.21`**.

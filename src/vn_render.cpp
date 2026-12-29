@@ -295,14 +295,24 @@ void draw_styled_textbox(SDL_Renderer *r, const UiTheme &theme, const TextBoxPre
     if (prefs.style == BoxStyleId::Original) {
         // Saya no Uta authentic PC style: soft dark translucent rounded panel (no harsh red bar),
         // crisp white outlined text, and green sprout/leaf advance indicator.
-        bw = (prefs.aspect_mode == 0) ? 350 : 456;
-        bh = (prefs.size == BoxSizeId::Compact) ? 62 : ((prefs.size == BoxSizeId::Large) ? 98 : 80);
+        bw = (prefs.aspect_mode == 0) ? 360 : 456;
+        const int pad_x = 12;
+        const int pad_y = (prefs.size == BoxSizeId::Compact) ? 8 : 10;
+        const int base_bh = (prefs.size == BoxSizeId::Compact) ? 62 : ((prefs.size == BoxSizeId::Large) ? 98 : 80);
+        const int text_max_w = bw - pad_x * 2 - 14;
+        const std::vector<std::string> lines =
+            is_end_msg ? std::vector<std::string>{} : st.wrap_px(text, text_max_w, font_sz, body_kind);
+        const int orig_max_lines = std::max(max_lines, 6);
+        const int shown_lines = is_end_msg
+                                    ? 2
+                                    : std::max(1, std::min(static_cast<int>(lines.size()), orig_max_lines));
+        bh = std::max(base_bh, pad_y * 2 + shown_lines * line_h + 4);
         const int bx = (kScreenW - bw) / 2;
         const int by = kScreenH - bh - (prefs.show_quick_bar ? 15 : 8);
         const std::uint8_t bg_a =
-            static_cast<std::uint8_t>(std::max(115, std::min(210, prefs.opacity_pct * 175 / 100)));
-        ui_fill_round_rect(r, bx, by, bw, bh, 6, {18, 12, 12, bg_a});
-        ui_stroke_round_rect(r, bx, by, bw, bh, 6, {118, 114, 108, 95});
+            static_cast<std::uint8_t>(std::max(155, std::min(228, prefs.opacity_pct * 208 / 100)));
+        ui_fill_round_rect(r, bx, by, bw, bh, 6, {16, 10, 12, bg_a});
+        ui_stroke_round_rect(r, bx, by, bw, bh, 6, {132, 126, 120, 118});
 
         const Rgba pc_fill{248, 246, 244, 255};
         const Rgba pc_out{8, 4, 4, 255};
@@ -310,13 +320,11 @@ void draw_styled_textbox(SDL_Renderer *r, const UiTheme &theme, const TextBoxPre
             const int sp_sz = std::max(11, font_sz);
             const int sw = std::max(68, st.measure_width(speaker, sp_sz, FontKind::Title) + 18);
             ui_fill_round_rect(r, bx, by - 19, sw, 18, 4,
-                               {22, 16, 16, static_cast<std::uint8_t>(std::min(220, bg_a + 20))});
-            ui_stroke_round_rect(r, bx, by - 19, sw, 18, 4, {126, 168, 126, 140});
+                               {22, 16, 16, static_cast<std::uint8_t>(std::min(232, bg_a + 18))});
+            ui_stroke_round_rect(r, bx, by - 19, sw, 18, 4, {126, 168, 126, 150});
             st.draw_outlined(bx + 9, by - 16, speaker, {194, 238, 194, 255}, pc_out, sp_sz, FontKind::Title);
         }
 
-        const int pad_x = 14;
-        const int pad_y = (prefs.size == BoxSizeId::Compact) ? 9 : 11;
         if (is_end_msg) {
             st.draw_outlined(bx + pad_x, by + pad_y + 2, "End of converted scenario.", pc_fill, pc_out,
                              font_sz, body_kind);
@@ -324,9 +332,8 @@ void draw_styled_textbox(SDL_Renderer *r, const UiTheme &theme, const TextBoxPre
                              "Press Confirm for next scene, or Back for menu.", {236, 198, 206, 255}, pc_out,
                              std::max(10, font_sz - 1), body_kind);
         } else {
-            const auto lines = st.wrap_px(text, bw - pad_x * 2 - 14, font_sz, body_kind);
             std::size_t budget = visible_chars;
-            for (int i = 0; i < static_cast<int>(lines.size()) && i < max_lines; ++i) {
+            for (int i = 0; i < static_cast<int>(lines.size()) && i < orig_max_lines; ++i) {
                 if (budget == 0)
                     break;
                 const std::string &full_line = lines[static_cast<std::size_t>(i)];
@@ -347,7 +354,7 @@ void draw_styled_textbox(SDL_Renderer *r, const UiTheme &theme, const TextBoxPre
         }
         if (show_advance_prompt) {
             // Saya no Uta organic green sprout/leaf advance indicator (matches PC)
-            const int ax = bx + bw - 16;
+            const int ax = bx + bw - 14;
             const int ay = by + bh - 11 + static_cast<int>(std::sin(elapsed * 4.0f) * 1.3f);
             SDL_SetRenderDrawColor(r, 98, 206, 128, 240);
             SDL_RenderDrawLine(r, ax, ay + 3, ax, ay - 3);
