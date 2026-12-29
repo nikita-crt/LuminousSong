@@ -108,6 +108,7 @@ struct TextBoxPrefs {
     int auto_speed{0};         // 0 (off), 1 (slow) .. 4 (fast)
     bool auto_wait_voice{true}; // Wait for voice line to finish before Auto advances
     int gore_mode{0};           // Saya no Uta display filter: 0=Original, 1=Dimmed, 2=Hidden
+    int aspect_mode{0};         // 0 = Original 4:3 (default), 1 = Cropped (16:9 fill), 2 = Stretched
     DisplayFontId display_font{DisplayFontId::VeraSerif};
     bool color_text{true};      // subtle per-character dialogue tinting
     bool skip_read_only{false}; // Allow skipping unread lines out of the box (configurable)

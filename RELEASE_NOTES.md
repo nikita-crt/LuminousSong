@@ -1,3 +1,18 @@
+## v0.1.19
+
+- Added **`Screen Mode`** in **Settings → Text Box** (saved in `settings.ini`):
+  - **`Original 4:3` (default):** centered `362×272` pillarbox matching *Saya no Uta*'s native `800×600` aspect ratio.
+  - **`Cropped (Fill)`:** full `480×272` cover-crop preserving aspect ratio.
+  - **`Stretched`:** full `480×272` widescreen stretch.
+- Adjusted the **`Original` dialogue textbox** to `362px` when in `Original 4:3` mode so text never overflows past the stage borders.
+- Automatically hides the **dialogue textbox and quick bar** during active BG crossfades (`bg_fade_active_`).
+- Fixed **`kBoxRows`** (`22 → 24`) so both **Gore Filter** and **Screen Mode** are selectable in Settings.
+- Synced in-game **`kVersion`** (`0.1.9 → 0.1.19`).
+
+> **Note:** No copyrighted game files are included. Supply your own PC copy of the game.
+
+---
+
 ## v0.1.18
 
 - Fixed a **fatal crash-on-start (`SIGABRT`)** introduced in `v0.1.17` on `sy00_00`: `pending_choices_.push_back({..., 0})` passed literal `0` (`nullptr`) to `std::string`, throwing `basic_string: construction from null is not valid` the moment a player started a new game. Replaced with `""`.

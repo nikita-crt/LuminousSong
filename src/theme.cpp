@@ -402,6 +402,7 @@ void save_ui_prefs(const std::string &data_dir, ThemeId theme, bool animate_bg, 
     out << "auto_speed=" << box.auto_speed << '\n';
     out << "auto_wait_voice=" << (box.auto_wait_voice ? 1 : 0) << '\n';
     out << "gore_mode=" << box.gore_mode << '\n';
+    out << "aspect_mode=" << box.aspect_mode << '\n';
     out << "display_font=" << static_cast<int>(box.display_font) << '\n';
     out << "color_text=" << (box.color_text ? 1 : 0) << '\n';
     out << "skip_read_only=" << (box.skip_read_only ? 1 : 0) << '\n';
@@ -472,6 +473,8 @@ void load_ui_prefs(const std::string &data_dir, ThemeId &theme, bool &animate_bg
             box.auto_wait_voice = (std::atoi(line.c_str() + 16) != 0);
         } else if (line.rfind("gore_mode=", 0) == 0) {
             box.gore_mode = std::max(0, std::min(2, std::atoi(line.c_str() + 10)));
+        } else if (line.rfind("aspect_mode=", 0) == 0) {
+            box.aspect_mode = std::max(0, std::min(2, std::atoi(line.c_str() + 12)));
         } else if (line.rfind("display_font=", 0) == 0) {
             const int v = std::atoi(line.c_str() + 13);
             if (v >= 0 && v < static_cast<int>(DisplayFontId::Count))

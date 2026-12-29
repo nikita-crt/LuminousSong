@@ -294,8 +294,8 @@ void draw_styled_textbox(SDL_Renderer *r, const UiTheme &theme, const TextBoxPre
 
     if (prefs.style == BoxStyleId::Original) {
         // Saya no Uta PC style: dark oppressive NVL-inspired charcoal/crimson overlay, sharp red top rule &
-        // white text.
-        bw = 468;
+        // white text. Constrained to 362px in Original 4:3 mode so text never overflows the stage.
+        bw = (prefs.aspect_mode == 0) ? 362 : 468;
         bh = (prefs.size == BoxSizeId::Compact) ? 62 : ((prefs.size == BoxSizeId::Large) ? 98 : 80);
         const int bx = (kScreenW - bw) / 2;
         const int by = kScreenH - bh - (prefs.show_quick_bar ? 15 : 4);
@@ -443,15 +443,46 @@ void VnEngine::render(float elapsed, bool paused) {
         }
     }
     const int bg_margin = (cam_dx != 0 || cam_dy != 0) ? 16 : 0;
+    const int amode = std::max(0, std::min(2, textbox_prefs_.aspect_mode));
+    constexpr int kStage43W = 362;
+    constexpr int kStage43X = (kScreenW - kStage43W) / 2;
 
     auto draw_bg_layer = [&](SDL_Texture *tex, bool is_solid, SDL_Color solid, std::uint8_t alpha) {
-        SDL_Rect full{-bg_margin + cam_dx, -bg_margin + cam_dy, kScreenW + bg_margin * 2,
-                      kScreenH + bg_margin * 2};
-        if (!is_solid && tex != nullptr) {
-            SDL_SetTextureAlphaMod(tex, alpha);
-            SDL_RenderCopy(renderer_, tex, nullptr, &full);
+        if (is_solid || tex == nullptr) {
+            const int sx = (amode == 0) ? kStage43X : 0;
+            const int sw = (amode == 0) ? kStage43W : kScreenW;
+            fill(renderer_, sx, 0, sw, kScreenH, solid.r, solid.g, solid.b, alpha);
+            return;
+        }
+        SDL_SetTextureAlphaMod(tex, alpha);
+        if (amode == 0) {
+            SDL_Rect dst{kStage43X - bg_margin + cam_dx, -bg_margin + cam_dy, kStage43W + bg_margin * 2,
+                         kScreenH + bg_margin * 2};
+            SDL_RenderCopy(renderer_, tex, nullptr, &dst);
+        } else if (amode == 1) {
+            int tw = 0, th = 0;
+            SDL_QueryTexture(tex, nullptr, nullptr, &tw, &th);
+            SDL_Rect src{0, 0, tw, th};
+            if (tw > 0 && th > 0) {
+                const int target_h = (tw * kScreenH) / kScreenW;
+                if (target_h < th) {
+                    src.y = (th - target_h) / 2;
+                    src.h = target_h;
+                } else {
+                    const int target_w = (th * kScreenW) / kScreenH;
+                    if (target_w < tw) {
+                        src.x = (tw - target_w) / 2;
+                        src.w = target_w;
+                    }
+                }
+            }
+            SDL_Rect dst{-bg_margin + cam_dx, -bg_margin + cam_dy, kScreenW + bg_margin * 2,
+                         kScreenH + bg_margin * 2};
+            SDL_RenderCopy(renderer_, tex, (tw > 0 && th > 0) ? &src : nullptr, &dst);
         } else {
-            fill(renderer_, 0, 0, kScreenW, kScreenH, solid.r, solid.g, solid.b, alpha);
+            SDL_Rect full{-bg_margin + cam_dx, -bg_margin + cam_dy, kScreenW + bg_margin * 2,
+                          kScreenH + bg_margin * 2};
+            SDL_RenderCopy(renderer_, tex, nullptr, &full);
         }
     };
 
@@ -653,9 +684,11 @@ void VnEngine::render(float elapsed, bool paused) {
     const UiTheme &theme = (active_theme_ != nullptr)
                                ? *active_theme_
                                : get_theme(light_theme_ ? ThemeId::SoraSky8Bit : ThemeId::NightRabbit);
-    draw_styled_textbox(renderer_, theme, textbox_prefs_, speaker_, line_, elapsed,
-                        waiting_ && line_fully_shown_, ended_, vis_chars);
-    render_quick_bar(theme);
+    if (!bg_fade_active_) {
+        draw_styled_textbox(renderer_, theme, textbox_prefs_, speaker_, line_, elapsed,
+                            waiting_ && line_fully_shown_, ended_, vis_chars);
+        render_quick_bar(theme);
+    }
 
     // Top-right translucent status pill (scenario + Auto/Skip + Log)
     SoftText &st = soft_text();
