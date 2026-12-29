@@ -1,3 +1,12 @@
+## v0.1.23
+
+- **Performance optimization (`src/vn_engine.cpp`):** added early-return in `VnEngine::set_char()` when the same sprite is already active at the slot (eliminating redundant `IMG_Load()`, RGBA conversion, CPU pixel scans, and VRAM uploads) plus in-memory `s_bottom_pad_cache` per sprite stem.
+- Synced `kVersion` and `APP_VERSION` to **`0.1.23`**.
+
+> **Note:** No copyrighted game files are included. Supply your own PC copy of the game.
+
+---
+
 ## v0.1.22
 
 - **Fixed unbroken long-token overflow (`SoftText::wrap_px`):** added UTF-8-safe character-level line breaking when a single word/garbled string has no spaces and exceeds the textbox width (fixing *Saya*'s opening garbled dialogue overflowing off the right edge of the PSP screen).
