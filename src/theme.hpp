@@ -107,6 +107,7 @@ struct TextBoxPrefs {
     int text_speed{4};         // 1 (slow) .. 5 (instant), default 4 (fast)
     int auto_speed{0};         // 0 (off), 1 (slow) .. 4 (fast)
     bool auto_wait_voice{true}; // Wait for voice line to finish before Auto advances
+    int gore_mode{0};           // Saya no Uta display filter: 0=Original, 1=Dimmed, 2=Hidden
     DisplayFontId display_font{DisplayFontId::VeraSerif};
     bool color_text{true};      // subtle per-character dialogue tinting
     bool skip_read_only{false}; // Allow skipping unread lines out of the box (configurable)
@@ -182,6 +183,7 @@ BoxSizeId step_box_size(BoxSizeId current, int delta);
 const char *box_style_name(BoxStyleId id);
 BoxStyleId step_box_style(BoxStyleId current, int delta);
 DisplayFontId step_display_font(DisplayFontId current, int delta);
+const char *gore_mode_name(int mode);
 TextBoxPalette resolve_textbox_palette(const UiTheme &theme, const TextBoxPrefs &prefs);
 
 void draw_theme_background(SDL_Renderer *r, const UiTheme &theme, const std::vector<StarPoint> &stars,

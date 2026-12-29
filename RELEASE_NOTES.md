@@ -1,3 +1,14 @@
+## v0.1.17
+
+- Implemented **Saya no Uta's native Gore / Graphic Display Filter** (`Original` / `Dimmed` / `Hidden`):
+  - Now displays the real 3-option selector right on the opening `sy00_00` warning screen (no script rebuild required).
+  - Also configurable anytime under **Settings → VN & Text Box Options → Gore Filter**.
+  - Filters meat-world (`*me0..2`), blood (`*re0..2`), and `evh*` graphic backgrounds/CGs while keeping normal scenes untouched.
+
+> **Note:** No copyrighted game files are included. Supply your own PC copy of the game.
+
+---
+
 ## v0.1.16
 
 - Fixed Windows self-updater asset lookup to download and extract `<Game>-Windows-and-PSP.zip` (replacing `<Game>Setup.exe` + `EBOOT.PBP` in place and relaunching automatically).

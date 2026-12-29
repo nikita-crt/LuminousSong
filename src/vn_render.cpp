@@ -545,6 +545,29 @@ void VnEngine::render(float elapsed, bool paused) {
         }
     }
 
+    // Saya no Uta Gore Display Filter (0=Original, 1=Dimmed, 2=Hidden)
+    if (textbox_prefs_.gore_mode > 0 && !blackout_ && !bg_is_solid_) {
+        const std::string bgl = lower_str(bg_name_);
+        const bool is_gore = (bgl.find("me0") != std::string::npos || bgl.find("me1") != std::string::npos ||
+                              bgl.find("me2") != std::string::npos || bgl.find("re0") != std::string::npos ||
+                              bgl.find("re1") != std::string::npos || bgl.find("re2") != std::string::npos ||
+                              bgl.rfind("evh", 0) == 0);
+        if (is_gore) {
+            if (textbox_prefs_.gore_mode == 1) {
+                fill(renderer_, 0, 0, kScreenW, kScreenH, 20, 6, 8, 154);
+            } else {
+                fill(renderer_, 0, 0, kScreenW, kScreenH, 16, 5, 8, 255);
+                ui_draw_double_card(renderer_, 108, 72, 264, 72, 12, {28, 8, 14, 244}, {208, 102, 120, 224},
+                                    {168, 72, 90, 118}, {8, 2, 4, 150});
+                SoftText &gst = soft_text();
+                gst.draw_center(kScreenW / 2, 90, "Graphic Scene Hidden", {248, 202, 212, 255}, 13,
+                                FontKind::Title);
+                gst.draw_center(kScreenW / 2, 114, "Change in Settings -> Gore Filter", {216, 174, 186, 255}, 10,
+                                FontKind::Body);
+            }
+        }
+    }
+
     // Subtle @Tone atmosphere veil
     if (tone_type_ == "monochrome") {
         fill(renderer_, 0, 0, kScreenW, kScreenH, 40, 44, 52, 86);

@@ -2126,6 +2126,9 @@ int main(int argc, char **argv) {
                 case 21:
                     box_prefs.auto_wait_voice = !box_prefs.auto_wait_voice;
                     break;
+                case 22:
+                    box_prefs.gore_mode = (box_prefs.gore_mode + (delta < 0 ? 2 : 1)) % 3;
+                    break;
                 default:
                     break;
                 }
@@ -2860,7 +2863,7 @@ int main(int argc, char **argv) {
                                           },
                                           t.footer_text, 10, 8);
 
-            constexpr int kTotalRows = 22;
+            constexpr int kTotalRows = 23;
             constexpr int kVisRows = 4;
             lr::clamp_scroll(box_sel, box_scroll, kTotalRows, kVisRows);
 
@@ -2976,6 +2979,11 @@ int main(int argc, char **argv) {
                 case 21:
                     draw_toggle_row(renderer, 22, ry, 428, 22, "Auto: Wait for Voice",
                                     box_prefs.auto_wait_voice, sel, t.accent);
+                    break;
+                case 22:
+                    std::snprintf(buf, sizeof buf, "Gore Filter:  <  %s  >",
+                                  lr::gore_mode_name(box_prefs.gore_mode));
+                    draw_button(renderer, 22, ry, 428, 22, buf, sel, t.accent);
                     break;
                 default:
                     break;

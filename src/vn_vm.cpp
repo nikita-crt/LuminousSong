@@ -240,7 +240,20 @@ void VnEngine::run_until_pause() {
                 line_start_elapsed_ = -1.f;
                 line_done_elapsed_ = -1.f;
                 line_fully_shown_ = skip_mode_ || (text_speed_cps(textbox_prefs_.text_speed) <= 0.f);
-                waiting_ = true;
+                // Present Saya no Uta's native 3-option gore display selector right on sy00_00
+                // (without needing to rebuild scripts/*.lrvn).
+                if (lower_str(current_scenario_) == "sy00_00" &&
+                    line_.find("grotesque images") != std::string::npos) {
+                    pending_choices_.clear();
+                    pending_choices_.push_back({"Show Original (Uncensored)", 0});
+                    pending_choices_.push_back({"Soften / Dim Graphic Scenes", 0});
+                    pending_choices_.push_back({"Hide Graphic Scenes", 0});
+                    choice_sel_ = std::max(0, std::min(2, textbox_prefs_.gore_mode));
+                    choosing_ = true;
+                    waiting_ = false;
+                } else {
+                    waiting_ = true;
+                }
             }
             break;
         case OP_CG:
@@ -424,6 +437,11 @@ void VnEngine::advance() {
         return;
     }
     if (choosing_) {
+        if (lower_str(current_scenario_) == "sy00_00" && pending_choices_.size() == 3u &&
+            pending_choices_[0].text.find("Original") != std::string::npos) {
+            textbox_prefs_.gore_mode = std::max(0, std::min(2, choice_sel_));
+            show_toast(std::string("Graphic filter: ") + gore_mode_name(textbox_prefs_.gore_mode));
+        }
         last_select_ = choice_sel_ + 1;
         pending_choices_.clear();
         choosing_ = false;
