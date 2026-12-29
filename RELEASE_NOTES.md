@@ -1,3 +1,12 @@
+## v0.1.16
+
+- Fixed Windows self-updater asset lookup to download and extract `<Game>-Windows-and-PSP.zip` (replacing `<Game>Setup.exe` + `EBOOT.PBP` in place and relaunching automatically).
+- Synced launcher `APP_VERSION` to `0.1.16`.
+
+> **Note:** No copyrighted game files are included. Supply your own PC copy of the game.
+
+---
+
 ## v0.1.15
 
 - Added Windows in-place self-updater to Setup launcher (downloads `.exe.new`, swaps via `.bat`, and relaunches automatically instead of only showing the GitHub URL).
