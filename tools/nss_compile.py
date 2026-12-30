@@ -36,6 +36,7 @@ OP_JUMP = 21
 OP_FLASH = 22
 OP_ENV_SE = 23
 OP_STOP_ENV_SE = 24
+OP_CAMERA = 27
 
 SPEAKER_MAP = {
     "郁紀": "Fuminori",
@@ -106,7 +107,6 @@ def clean_nss_text(raw: str) -> str:
         .replace("\u2018", "'")
         .replace("\u2019", "'")
         .replace("\u2026", "...")
-        .replace("\u2014", "--")
         .replace("\u2013", "-")
     )
     return joined
@@ -288,9 +288,85 @@ def compile_nss_scenario(
                     jp = str_args[1].strip()
                     pending_speaker = SPEAKER_MAP.get(jp, jp)
             elif cmd == "FLASH_N":
-                emit(OP_FLASH, "white", "240")
+                parts = [p.strip().lower() for p in raw_args.split(",")]
+                col = "white"
+                if parts and parts[0].startswith("0x"):
+                    try:
+                        hx = int(parts[0], 16)
+                        r, g, b = (hx >> 16) & 0xFF, (hx >> 8) & 0xFF, hx & 0xFF
+                        if (r, g, b) == (255, 255, 255):
+                            col = "white"
+                        elif (r, g, b) == (0, 0, 0):
+                            col = "black"
+                        elif r >= 200 and g <= 40 and b <= 40:
+                            col = "red"
+                        else:
+                            col = f"{r},{g},{b}"
+                    except ValueError:
+                        col = "white"
+                frames = 3
+                if len(parts) >= 2:
+                    try:
+                        frames = max(1, int(parts[1]))
+                    except ValueError:
+                        frames = 3
+                ms = max(140, min(800, frames * 90))
+                emit(OP_FLASH, col, str(ms))
+            elif cmd == "LAYER_COLOR":
+                parts = [p.strip().lower() for p in raw_args.split(",")]
+                ms = 500
+                if len(parts) >= 3:
+                    try:
+                        ms = max(150, min(2500, int(parts[2])))
+                    except ValueError:
+                        ms = 500
+                hx = 0
+                if len(parts) >= 2:
+                    try:
+                        hx = int(parts[1], 16) if parts[1].startswith("0x") else int(parts[1])
+                    except ValueError:
+                        hx = 0
+                if hx == 0:
+                    emit(OP_BLACKOUT, str(ms))
+                else:
+                    r, g, b = (hx >> 16) & 0xFF, (hx >> 8) & 0xFF, hx & 0xFF
+                    col = "red" if (r >= 200 and g <= 40 and b <= 40) else f"{r},{g},{b}"
+                    emit(OP_FLASH, col, str(ms))
+            elif cmd == "FadeToBlack":
+                emit(OP_BLACKOUT, "600")
+            elif cmd == "Move" and str_args and "@img_layer_0" in str_args[0].lower():
+                parts = [p.strip() for p in raw_args.split(",")]
+                ms = 500
+                dx = 0
+                dy = 0
+                if len(parts) >= 2:
+                    try:
+                        ms = max(150, min(4000, int(parts[1])))
+                    except ValueError:
+                        ms = 500
+                if len(parts) >= 3:
+                    try:
+                        dx = int(parts[2].lstrip("@"))
+                    except ValueError:
+                        dx = 0
+                if len(parts) >= 4:
+                    try:
+                        dy = int(parts[3].lstrip("@"))
+                    except ValueError:
+                        dy = 0
+                emit(OP_CAMERA, str(dx // 3), str(dy // 3), str(ms))
             elif cmd == "WIPE":
-                emit(OP_UPDATE, "350", "")
+                parts = [p.strip() for p in raw_args.split(",")]
+                ms = 350
+                if len(parts) >= 2:
+                    try:
+                        ms = max(0, min(3000, int(parts[1])))
+                    except ValueError:
+                        ms = 350
+                rule = str_args[0].strip().lower() if str_args else ""
+                if rule == "fade":
+                    rule = ""
+                emit(OP_UPDATE, str(ms), rule)
             elif cmd == "WaitKey":
                 pass
 

@@ -1,3 +1,13 @@
+## v0.1.27
+
+- **Real `WIPE` fade durations in VM (`src/vn_vm.cpp`, `tools/nss_compile.py`):** wired `case OP_UPDATE:` into `src/vn_vm.cpp` and parsed exact `WIPE("fade", ms)` durations in `nss_compile.py` so all **816 story wipes** respect their real PC timings (`100–2000 ms`).
+- **Real Nitroplus FX (`tools/nss_compile.py`):** mapped `LAYER_COLOR` (crimson/blue/green flashes and blackouts), `FadeToBlack` -> `OP_BLACKOUT`, `FLASH_N` real hex color & frame duration (20 calls), and `Move("@img_layer_0", ...)` -> `OP_CAMERA`.
+- **Authentic em-dash rendering (`tools/nss_compile.py`, `src/vn_engine.cpp`):** stopped replacing `—` with `--` in `nss_compile.py` and preserved `U+2014`/`U+2015` (`—`) as UTF-8 em-dashes in `to_ascii_safe()`.
+- **Converter sprite width cap (`tools/build_saya_data.py`):** `resize_char()` now scales by `min(272/h, 480/w)` for PSP GU safety.
+- **Upgrade tip:** Update **`EBOOT.PBP`** and run **Rebuild Scripts** in Luminous Hub (`v0.2.5+`) for authentic wipe timings, colored flashes, and em-dashes!
+
+---
+
 ## v0.1.26
 
 - **Deferred FX clocks & responsive transitions (`src/vn_engine.cpp`, `src/vn_vm.cpp`, `src/vn_render.cpp`):** defers `bg_fade`, `flash`, `camera`, `zoom`, `shake`, `char_fade`, `move_char`, and `trans_start` until the first rendered frame (`-1.f`/`-2.f`) so Memory Stick I/O never eats animations; pauses typewriter/Auto Mode during active transitions and lets Confirm (`X`) finish transitions immediately without skipping unread dialogue.

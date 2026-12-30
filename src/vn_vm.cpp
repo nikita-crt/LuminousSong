@@ -272,6 +272,15 @@ void VnEngine::run_until_pause() {
         case OP_CLEAR_CHAR:
             clear_chars(ins.args.empty() ? "" : str(ins.args[0]));
             break;
+        case OP_UPDATE:
+            if (textbox_prefs_.screen_effects && !skip_mode_ && !ins.args.empty()) {
+                const int ms = std::atoi(str(ins.args[0]).c_str());
+                if (ms > 0 && bg_fade_active_) {
+                    bg_fade_dur_ = std::max(0.12f, std::min(3.0f, static_cast<float>(ms) / 1000.f)) *
+                                   effects_speed_mul(textbox_prefs_.effects_speed);
+                }
+            }
+            break;
         case OP_MOVE:
             if (ins.args.size() >= 4)
                 move_char(str(ins.args[0]), std::atoi(str(ins.args[1]).c_str()),
