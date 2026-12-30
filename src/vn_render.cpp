@@ -444,7 +444,9 @@ void VnEngine::render(float elapsed, bool paused) {
 
     // Smooth camera pan offset
     int cam_dx = cam_to_x_, cam_dy = cam_to_y_;
-    if (cam_start_ >= 0.f) {
+    if (cam_start_ != -1.f) {
+        if (cam_start_ < 0.f)
+            cam_start_ = elapsed;
         const float ct = (elapsed - cam_start_) / std::max(0.05f, cam_dur_);
         if (ct >= 1.0f)
             cam_start_ = -1.f;
@@ -501,6 +503,8 @@ void VnEngine::render(float elapsed, bool paused) {
     fill(renderer_, 0, 0, kScreenW, kScreenH, 0, 0, 0, 255);
 
     if (bg_fade_active_) {
+        if (bg_fade_start_ < 0.f)
+            bg_fade_start_ = elapsed;
         const float t = (elapsed - bg_fade_start_) / std::max(0.05f, bg_fade_dur_);
         if (t >= 1.0f) {
             clear_prev_bg();
@@ -535,12 +539,16 @@ void VnEngine::render(float elapsed, bool paused) {
                 continue;
             }
             std::uint8_t alpha = 255;
-            if (textbox_prefs_.screen_effects && slot.fade_start >= 0.f) {
+            if (textbox_prefs_.screen_effects && slot.fade_start != -1.f) {
+                if (slot.fade_start < 0.f)
+                    slot.fade_start = elapsed;
                 const float ct = (elapsed - slot.fade_start) / std::max(0.06f, char_fade_dur);
                 if (ct < 1.f)
                     alpha = static_cast<std::uint8_t>(std::max(0.f, ct) * 255.f);
             }
-            if (slot.move_start >= 0.f) {
+            if (slot.move_start != -1.f) {
+                if (slot.move_start < 0.f)
+                    slot.move_start = elapsed;
                 const float mt = (elapsed - slot.move_start) / std::max(0.05f, slot.move_dur);
                 if (mt >= 1.0f) {
                     slot.x = slot.move_to_x;
@@ -619,6 +627,8 @@ void VnEngine::render(float elapsed, bool paused) {
     }
 
     if (flash_active_) {
+        if (flash_start_ < 0.f)
+            flash_start_ = elapsed;
         const float ft = (elapsed - flash_start_) / std::max(0.05f, flash_dur_);
         if (ft >= 1.0f)
             flash_active_ = false;
@@ -657,7 +667,8 @@ void VnEngine::render(float elapsed, bool paused) {
         !skip_mode_) {
         cps = std::max(14.f, static_cast<float>(line_.size()) / (last_voice_dur_sec_ * 0.90f));
     }
-    if (!paused && waiting_ && !line_fully_shown_ && cps > 0.f) {
+    const bool in_transition = bg_fade_active_;
+    if (!paused && !in_transition && waiting_ && !line_fully_shown_ && cps > 0.f) {
         if (line_start_elapsed_ < 0.f)
             line_start_elapsed_ = elapsed;
         const float dt = std::max(0.f, elapsed - line_start_elapsed_);
@@ -668,7 +679,7 @@ void VnEngine::render(float elapsed, bool paused) {
         } else {
             vis_chars = calc;
         }
-    } else if (!paused && waiting_ && line_fully_shown_ && line_done_elapsed_ < 0.f) {
+    } else if (!paused && !in_transition && waiting_ && line_fully_shown_ && line_done_elapsed_ < 0.f) {
         line_done_elapsed_ = elapsed;
     }
 
@@ -676,7 +687,7 @@ void VnEngine::render(float elapsed, bool paused) {
     // and waits for active voice lines to finish before starting the reading pause!
     const float raw_auto = auto_mode_delay_sec(textbox_prefs_.auto_speed);
     const float auto_delay = auto_mode_ ? (raw_auto > 0.f ? raw_auto : 2.6f) : raw_auto;
-    if (!paused && auto_mode_ && auto_delay > 0.f && waiting_ && line_fully_shown_ && !choosing_ &&
+    if (!paused && !in_transition && auto_mode_ && auto_delay > 0.f && waiting_ && line_fully_shown_ && !choosing_ &&
         !backlog_open_) {
         if (textbox_prefs_.auto_wait_voice && is_voice_playing()) {
             // Keep resetting the post-voice pause clock until the voice line finishes speaking.
@@ -686,7 +697,7 @@ void VnEngine::render(float elapsed, bool paused) {
             run_until_pause();
             // Prevent 1-frame flash of the new line using the previous line's vis_chars.
             vis_chars = line_fully_shown_ ? line_.size() : 0u;
-            if (++lines_since_autosave_ >= 10) {
+            if (++lines_since_autosave_ >= 25) {
                 lines_since_autosave_ = 0;
                 save_progress();
             }
