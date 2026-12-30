@@ -19,6 +19,8 @@ Bring your legal PC copy of **Saya no Uta** (Nitroplus `NPA\x01`) to **PSP**, **
 >
 > *Saya no Uta* (*The Song of Saya*) is an adult horror visual novel (**18+ / NSFW**) containing sexually explicit scenes, **graphic violence / gore**, body horror, and deeply disturbing psychological themes.
 >
+**Supported PC version:** *Saya no Uta (The Song of Saya)* — PC Steam / JAST USA Windows edition (Nitroplus `NPA\x01`).
+
 > This repository contains **ZERO copyrighted, NSFW, or explicit game content** — only original MIT-licensed engine code, conversion tools, open-source fonts, documentation, and original branding. You must supply your own legally obtained PC copy to build and run it.
 
 ---
